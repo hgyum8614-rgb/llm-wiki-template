@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Wiki — 사용법 가이드</title>
+<meta name="description" content="옵시디언 + Claude Code로 자료를 던지면 LLM이 위키로 키워주는 개인 지식관리 시스템. 첫 사용자를 위한 셋업·사용법 가이드.">
+<style>
+  :root{
+    --bg:#0f1117; --bg2:#171a23; --card:#1b1f2b; --line:#2a2f3d;
+    --txt:#e6e8ee; --txt2:#9aa3b5; --txt3:#6b7388;
+    --accent:#7c83ff; --accent2:#a855f7; --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --radius:14px; --maxw:960px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Segoe UI",Roboto,"Noto Sans KR",sans-serif;
+    line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:#0c0e14;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:#c9d1e6}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+
+  /* ── nav ── */
+  nav{position:sticky;top:0;z-index:50;background:rgba(15,17,23,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:18px;height:56px;overflow-x:auto;scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav .brand{font-weight:700;white-space:nowrap;color:var(--txt)}
+  nav .brand .dot{color:var(--accent)}
+  nav a.link{color:var(--txt2);font-size:14px;white-space:nowrap}
+  nav a.link:hover{color:var(--txt);text-decoration:none}
+  nav .spacer{flex:1}
+  nav .gh{font-size:13px;border:1px solid var(--line);padding:5px 11px;border-radius:8px;color:var(--txt2);white-space:nowrap}
+
+  /* ── hero ── */
+  header.hero{padding:72px 0 56px;text-align:center;background:radial-gradient(1200px 400px at 50% -120px,rgba(124,131,255,.18),transparent 70%)}
+  .badge{display:inline-block;font-size:13px;color:var(--accent);border:1px solid rgba(124,131,255,.4);background:rgba(124,131,255,.08);padding:5px 13px;border-radius:999px;margin-bottom:22px}
+  header.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.25;letter-spacing:-.02em;font-weight:800}
+  header.hero h1 .grad{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  header.hero p.sub{color:var(--txt2);font-size:clamp(16px,2.2vw,19px);max-width:640px;margin:20px auto 0}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px;border:1px solid var(--line);color:var(--txt)}
+  .btn.primary{background:linear-gradient(100deg,var(--accent),var(--accent2));border:none;color:#fff}
+  .btn:hover{text-decoration:none;transform:translateY(-1px)}
+  .btn{transition:transform .12s ease}
+
+  /* ── sections ── */
+  section{padding:54px 0;border-top:1px solid var(--line)}
+  .eyebrow{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+  h2{font-size:clamp(24px,3.5vw,32px);letter-spacing:-.01em;font-weight:800;margin-bottom:8px}
+  h2 .num{color:var(--txt3);font-weight:700;margin-right:10px}
+  .lead{color:var(--txt2);font-size:17px;max-width:680px;margin-bottom:30px}
+
+  /* ── compare ── */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .compare .col{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .compare .col.bad{border-color:rgba(248,113,113,.3)}
+  .compare .col.good{border-color:rgba(52,211,153,.35)}
+  .compare h4{font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .compare .col.bad h4{color:var(--bad)} .compare .col.good h4{color:var(--good)}
+  .compare ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .compare li{font-size:14.5px;color:var(--txt2);padding-left:22px;position:relative}
+  .compare li::before{position:absolute;left:0;top:0}
+  .compare .bad li::before{content:"✕";color:var(--bad)}
+  .compare .good li::before{content:"✓";color:var(--good)}
+
+  /* ── layers ── */
+  .layers{display:flex;flex-direction:column;gap:14px}
+  .layer{display:flex;gap:18px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .layer .ic{font-size:26px;flex-shrink:0;width:46px;height:46px;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:11px}
+  .layer h4{font-size:16px;margin-bottom:4px}
+  .layer h4 .tag{font-size:12px;color:var(--txt3);font-weight:600;margin-left:8px}
+  .layer p{color:var(--txt2);font-size:14px}
+  .layer.raw{border-left:3px solid var(--warn)}
+  .layer.wiki{border-left:3px solid var(--accent)}
+  .layer.schema{border-left:3px solid var(--good)}
+
+  /* ── steps ── */
+  .steps{display:flex;flex-direction:column;gap:16px;counter-reset:s}
+  .step{display:flex;gap:18px;align-items:flex-start}
+  .step .n{counter-increment:s;flex-shrink:0;width:36px;height:36px;border-radius:50%;background:linear-gradient(100deg,var(--accent),var(--accent2));color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+  .step .n::before{content:counter(s)}
+  .step .body{flex:1;padding-bottom:6px}
+  .step h4{font-size:16px;margin-bottom:6px}
+  .step p{color:var(--txt2);font-size:14.5px;margin-bottom:8px}
+
+  /* ── code block ── */
+  .code{position:relative;background:#0c0e14;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:6px 0;overflow-x:auto}
+  .code pre{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;color:#c9d1e6;white-space:pre}
+  .code .cmt{color:var(--txt3)}
+  .code .cmd{color:var(--good)}
+  .copy{position:absolute;top:9px;right:9px;font-size:12px;color:var(--txt2);background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer;transition:.15s}
+  .copy:hover{color:var(--txt);border-color:var(--accent)}
+  .copy.done{color:var(--good);border-color:var(--good)}
+
+  /* ── skills ── */
+  .skills{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .skill{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;transition:.15s}
+  .skill:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .skill .top{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+  .skill .top .e{font-size:20px}
+  .skill .top code{font-size:13.5px;background:none;border:none;padding:0;color:var(--accent);font-weight:700}
+  .skill .cfg{font-size:11px;color:var(--warn);border:1px solid rgba(251,191,36,.3);border-radius:5px;padding:1px 6px;margin-left:auto}
+  .skill p{font-size:13.5px;color:var(--txt2);margin-bottom:10px}
+  .skill .trig{font-size:12.5px;color:var(--txt3)}
+  .skill .trig b{color:var(--txt2);font-weight:600}
+
+  /* ── flow ── */
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0 24px}
+  .flow .node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 15px;font-size:14px;font-weight:600}
+  .flow .node.accent{border-color:var(--accent);color:var(--accent)}
+  .flow .arr{color:var(--txt3);font-size:18px}
+
+  /* ── callout ── */
+  .callout{border-radius:var(--radius);padding:18px 20px;margin:14px 0;border:1px solid;display:flex;gap:14px;align-items:flex-start}
+  .callout .i{font-size:20px;flex-shrink:0}
+  .callout.warn{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.3)}
+  .callout.danger{background:rgba(248,113,113,.07);border-color:rgba(248,113,113,.3)}
+  .callout.tip{background:rgba(52,211,153,.06);border-color:rgba(52,211,153,.28)}
+  .callout h4{font-size:14.5px;margin-bottom:4px}
+  .callout.warn h4{color:var(--warn)} .callout.danger h4{color:var(--bad)} .callout.tip h4{color:var(--good)}
+  .callout p{font-size:14px;color:var(--txt2)}
+
+  /* ── tips ── */
+  .tips{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .tip-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .tip-card .e{font-size:24px;margin-bottom:10px}
+  .tip-card h4{font-size:15px;margin-bottom:6px}
+  .tip-card p{font-size:13.5px;color:var(--txt2)}
+
+  /* ── footer ── */
+  footer{border-top:1px solid var(--line);padding:40px 0 60px;text-align:center;color:var(--txt3);font-size:14px}
+  footer a{color:var(--txt2)}
+
+  @media(max-width:680px){
+    .compare,.skills,.tips{grid-template-columns:1fr}
+    section{padding:42px 0}
+    .step{gap:14px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="brand">🧠 LLM Wiki<span class="dot">.</span></span>
+    <a class="link" href="#what">소개</a>
+    <a class="link" href="#setup">셋업</a>
+    <a class="link" href="#arch">구조</a>
+    <a class="link" href="#skills">7개 작업</a>
+    <a class="link" href="#flow">워크플로우</a>
+    <a class="link" href="#tips">팁</a>
+    <span class="spacer"></span>
+    <a class="gh" href="https://github.com/hgyum8614-rgb/llm-wiki-template" target="_blank">GitHub ↗</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">옵시디언 × Claude Code · 개인 지식 위키</span>
+    <h1>자료를 던지면<br><span class="grad">LLM이 위키로 키워줍니다</span></h1>
+    <p class="sub">웹 글·회의록·메모를 넣고 “ingest 해줘”라고 하면, 요약·개념·인물 페이지가 생기고 서로 연결되며 자동으로 쌓입니다. 쌓일수록 똑똑해지는 나만의 지식 베이스.</p>
+    <div class="cta">
+      <a class="btn primary" href="#setup">5분 만에 시작하기 →</a>
+      <a class="btn" href="https://github.com/hgyum8614-rgb/llm-wiki-template" target="_blank">템플릿 받기 (GitHub)</a>
+    </div>
+  </div>
+</header>
+
+<!-- ── WHAT ── -->
+<section id="what">
+  <div class="wrap">
+    <div class="eyebrow">왜 다른가</div>
+    <h2>RAG가 아니라 “누적되는 위키”</h2>
+    <p class="lead">보통 LLM에게 파일을 올리면 매 질문마다 원본을 다시 뒤져 답합니다. 지식이 쌓이지 않죠. 이 시스템은 자료를 <b>한 번 읽고 위키로 컴파일</b>해서, 교차참조·요약·모순까지 미리 정리해 둡니다.</p>
+    <div class="compare">
+      <div class="col bad">
+        <h4>🔁 일반 RAG / 파일 업로드</h4>
+        <ul class="bad">
+          <li>매 질문마다 원본을 재검색·재합성</li>
+          <li>지식이 축적되지 않음</li>
+          <li>연결·모순을 매번 다시 발견</li>
+          <li>결과가 채팅 기록 속에 흩어짐</li>
+        </ul>
+      </div>
+      <div class="col good">
+        <h4>🧠 LLM Wiki</h4>
+        <ul class="good">
+          <li>자료를 위키 페이지로 한 번 컴파일</li>
+          <li>자료가 쌓일수록 위키가 풍부해짐</li>
+          <li>교차참조·모순이 페이지에 이미 기록됨</li>
+          <li>좋은 답변은 다시 위키로 환류·누적</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SETUP ── -->
+<section id="setup">
+  <div class="wrap">
+    <div class="eyebrow">시작하기</div>
+    <h2>5분 셋업</h2>
+    <p class="lead">필요한 건 둘뿐입니다 — <a href="https://obsidian.md" target="_blank">옵시디언</a>(무료)과 <a href="https://claude.com/claude-code" target="_blank">Claude Code</a>.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="n"></div>
+        <div class="body">
+          <h4>템플릿 받기</h4>
+          <p>GitHub에서 <b>Use this template</b> 버튼으로 내 repo를 만들거나, 그냥 clone 합니다.</p>
+          <div class="code"><button class="copy">복사</button><pre><span class="cmd">git clone</span> https://github.com/hgyum8614-rgb/llm-wiki-template.git my-wiki</pre></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n"></div>
+        <div class="body">
+          <h4>옵시디언에서 열기</h4>
+          <p>옵시디언 → <b>Open folder as vault</b> → 방금 받은 <code>my-wiki</code> 폴더 선택.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n"></div>
+        <div class="body">
+          <h4>Claude Code를 이 폴더에서 실행</h4>
+          <p><code>my-wiki</code> 폴더에서 Claude Code를 켜면 <code>Claude.md</code>(운영 규칙)를 자동으로 읽습니다.</p>
+          <div class="code"><button class="copy">복사</button><pre><span class="cmd">cd</span> my-wiki <span class="cmt"># 그리고 Claude Code 실행</span></pre></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n"></div>
+        <div class="body">
+          <h4>프로필 채우기 ✍️ <span style="color:var(--accent);font-size:13px;">(가장 중요)</span></h4>
+          <p><code>Claude.md</code>의 <b>§1 사용자 프로필</b>을 본인 정보로 교체하세요. 이름·관심사·자주 다루는 일 — 구체적일수록 위키 품질이 올라갑니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n"></div>
+        <div class="body">
+          <h4>첫 자료 ingest</h4>
+          <p>관심 있는 글이나 영상 노트를 <code>원본/아티클/</code>에 넣고 Claude에게 이렇게 말하세요.</p>
+          <div class="code"><button class="copy">복사</button><pre><span class="cmd">ingest 해줘</span></pre></div>
+          <p style="margin-top:10px">→ 요약 페이지 + 개념·인물 페이지 + MOC·색인이 자동으로 만들어집니다. 위키가 자라기 시작합니다 🌱</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ARCH ── -->
+<section id="arch">
+  <div class="wrap">
+    <div class="eyebrow">핵심 구조</div>
+    <h2>3개의 레이어</h2>
+    <p class="lead">역할이 분명히 나뉩니다 — 당신은 자료를 모으고 질문하고, Claude는 위키를 쓰고 유지합니다.</p>
+    <div class="layers">
+      <div class="layer raw">
+        <div class="ic">📥</div>
+        <div>
+          <h4>원본 <span class="tag">원본/ · 당신이 채움 · 불변</span></h4>
+          <p>웹 클리핑·회의록·메모 등 원본 자료. <b>Claude는 본문을 절대 수정하지 않습니다</b>(읽기 전용). 진실의 원천.</p>
+        </div>
+      </div>
+      <div class="layer wiki">
+        <div class="ic">🧠</div>
+        <div>
+          <h4>위키 <span class="tag">위키/ · MOC/ · Claude가 작성</span></h4>
+          <p>요약·개념·인물·보고서 페이지. 서로 <code>[[위키링크]]</code>로 연결되고, 새 자료가 들어오면 자동 갱신됩니다. 당신은 읽고, Claude가 씁니다.</p>
+        </div>
+      </div>
+      <div class="layer schema">
+        <div class="ic">📐</div>
+        <div>
+          <h4>스키마 <span class="tag">Claude.md · 함께 진화</span></h4>
+          <p>Claude가 따르는 운영 규칙. 무엇을 어떻게 정리할지 정의합니다. 쓰다 보면 당신과 Claude가 함께 다듬어 갑니다.</p>
+        </div>
+      </div>
+    </div>
+    <p style="color:var(--txt3);font-size:13.5px;margin-top:18px">💡 비유: <b>옵시디언 = IDE, Claude = 프로그래머, 위키 = 코드베이스.</b></p>
+  </div>
+</section>
+
+<!-- ── SKILLS ── -->
+<section id="skills">
+  <div class="wrap">
+    <div class="eyebrow">할 수 있는 일</div>
+    <h2>7개 작업(skill)</h2>
+    <p class="lead">키워드만 말하면 Claude가 알아서 해당 작업을 실행합니다.</p>
+    <div class="skills">
+      <div class="skill">
+        <div class="top"><span class="e">📚</span><code>ingest</code></div>
+        <p>자료 1건을 흡수해 요약 + 개념·인물 페이지를 만들고 MOC·색인을 갱신.</p>
+        <div class="trig"><b>트리거:</b> “ingest 해줘”, “이 자료 흡수해줘”</div>
+      </div>
+      <div class="skill">
+        <div class="top"><span class="e">🏷️</span><code>tag</code></div>
+        <p>쌓인 원본 파일에 주제 태그를 자동 부여해 검색·분류를 쉽게.</p>
+        <div class="trig"><b>트리거:</b> “태그 정리”, “위키 승격”</div>
+      </div>
+      <div class="skill">
+        <div class="top"><span class="e">🌐</span><code>translate</code></div>
+        <p>외국어 자료를 한국어로 번역(원문 병기). ingest 시 자동 선행.</p>
+        <div class="trig"><b>트리거:</b> “번역해줘”, “한국어로 옮겨줘”</div>
+      </div>
+      <div class="skill">
+        <div class="top"><span class="e">🩺</span><code>lint</code></div>
+        <p>깨진 링크·고아 페이지·frontmatter 누락을 점검하고 자동 보수.</p>
+        <div class="trig"><b>트리거:</b> “건강검진”, “위키 점검”</div>
+      </div>
+      <div class="skill">
+        <div class="top"><span class="e">🗣️</span><code>ingest-meeting</code></div>
+        <p>회의 전사본을 <b>Summary / Issues / Action Items</b> 3섹션으로 정리.</p>
+        <div class="trig"><b>트리거:</b> “회의록 ingest”, “이 미팅 정리해줘”</div>
+      </div>
+      <div class="skill">
+        <div class="top"><span class="e">📊</span><code>weekly-review</code></div>
+        <p>최근 N주 회의에서 반복 주제·이월 액션·신규 키워드를 추출.</p>
+        <div class="trig"><b>트리거:</b> “/weekly-review”, “주간 리뷰”</div>
+      </div>
+      <div class="skill" style="grid-column:1/-1">
+        <div class="top"><span class="e">📧</span><code>fetch-meetings</code><span class="cfg">설정 필요</span></div>
+        <p>Gmail 회의록 라벨의 전사 메일을 <code>원본/회의/</code>로 자동 수집. (Gmail + 전사 서비스 설정이 필요하며, 안 쓰면 회의록을 직접 넣고 <code>ingest-meeting</code>만 사용하면 됩니다.)</p>
+        <div class="trig"><b>트리거:</b> “회의록 가져와줘”, “미팅요약 동기화”</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FLOW ── -->
+<section id="flow">
+  <div class="wrap">
+    <div class="eyebrow">일상 워크플로우</div>
+    <h2>이렇게 돌아갑니다</h2>
+    <p class="lead">매일 할 일은 단순합니다 — 모으고, 흡수시키고, 질문하고, 가끔 점검.</p>
+    <div class="flow">
+      <span class="node">📥 자료 모으기</span><span class="arr">→</span>
+      <span class="node accent">🧠 ingest</span><span class="arr">→</span>
+      <span class="node">❓ 질문(query)</span><span class="arr">→</span>
+      <span class="node">🩺 lint</span>
+    </div>
+    <div class="steps" style="margin-top:18px">
+      <div class="step"><div class="n"></div><div class="body"><h4>모으기</h4><p>브라우저에서 옵시디언 <b>Web Clipper</b>로 글을 저장하거나, 회의록·메모를 <code>원본/</code>에 넣습니다.</p></div></div>
+      <div class="step"><div class="n"></div><div class="body"><h4>흡수(ingest)</h4><p>“ingest 해줘” → Claude가 요약·개념 페이지를 만들고 모든 걸 연결합니다.</p></div></div>
+      <div class="step"><div class="n"></div><div class="body"><h4>질문(query)</h4><p>“내가 모은 자료로 X 정리해줘” → 위키 전체를 종합해 인용과 함께 답합니다. 좋은 답변은 보고서로 저장돼 또 누적됩니다.</p></div></div>
+      <div class="step"><div class="n"></div><div class="body"><h4>점검(lint)</h4><p>가끔 “건강검진 해줘” → 깨진 링크·고아 페이지를 정리해 위키를 건강하게 유지합니다.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── RULES ── -->
+<section id="rules">
+  <div class="wrap">
+    <div class="eyebrow">알아두기</div>
+    <h2>Claude가 지키는 약속</h2>
+    <div class="callout tip">
+      <span class="i">🔒</span>
+      <div><h4>원본은 절대 손대지 않습니다</h4><p><code>원본/</code> 폴더의 본문은 불변. Claude는 위키만 작성합니다. 당신의 원자료는 안전합니다.</p></div>
+    </div>
+    <div class="callout tip">
+      <span class="i">🗑️</span>
+      <div><h4>자동 삭제 없음</h4><p>lint도 오래된 페이지를 지울지 항상 당신에게 물어봅니다. 추측으로 결정하지 않습니다.</p></div>
+    </div>
+    <div class="callout danger">
+      <span class="i">⚠️</span>
+      <div><h4>이 위키를 다시 공유할 땐 주의</h4><p>친구에게 공유할 땐 <code>원본/</code>·<code>위키/</code>의 <b>실제 내용을 반드시 비우세요</b>(개인·기밀 데이터 포함). 공유 대상은 “시스템(스키마+skill)”이지 “내 데이터”가 아닙니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TIPS ── -->
+<section id="tips">
+  <div class="wrap">
+    <div class="eyebrow">더 잘 쓰기</div>
+    <h2>추천 플러그인 & 팁</h2>
+    <div class="tips">
+      <div class="tip-card"><div class="e">📊</div><h4>Dataview</h4><p>frontmatter로 “미태깅 자료”, “미완료 할 일”을 자동 추적. <code>Claude.md</code> §4.1에 쿼리 예시가 있습니다.</p></div>
+      <div class="tip-card"><div class="e">🕸️</div><h4>그래프 뷰</h4><p>옵시디언 내장 그래프로 위키의 모양을 봅니다 — 무엇이 허브이고 무엇이 외톨이인지 한눈에.</p></div>
+      <div class="tip-card"><div class="e">✂️</div><h4>Web Clipper</h4><p>브라우저 확장. 웹 글을 클릭 한 번에 마크다운으로 <code>원본/</code>에 저장합니다.</p></div>
+      <div class="tip-card"><div class="e">✅</div><h4>Tasks</h4><p>회의록의 <code>- [ ]</code> Action Items를 볼트 전체에서 통합 관리.</p></div>
+      <div class="tip-card"><div class="e">🎙️</div><h4>STT 보정 카탈로그</h4><p>전사 서비스가 이름을 잘못 적으면 <code>위키/STT 보정 카탈로그.md</code>에 등록 — 이후 자동 교정됩니다.</p></div>
+      <div class="tip-card"><div class="e">🗂️</div><h4>MOC 커스터마이즈</h4><p><code>MOC/</code>의 주제 허브를 본인 관심사로 바꾸세요. 폴더가 아니라 “관점”입니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p style="margin-bottom:10px"><a class="btn primary" href="https://github.com/hgyum8614-rgb/llm-wiki-template" target="_blank" style="font-size:14px;padding:10px 20px">템플릿 받으러 가기 →</a></p>
+    <p>패턴 원안: <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank">Andrej Karpathy — LLM Wiki</a></p>
+    <p style="margin-top:6px;color:var(--txt3)">옵시디언 + Claude Code로 만든 개인 지식 위키 템플릿 · MIT License</p>
+  </div>
+</footer>
+
+<script>
+  // 복사 버튼
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var pre=btn.parentElement.querySelector('pre');
+      var txt=pre.innerText;
+      navigator.clipboard.writeText(txt).then(function(){
+        btn.textContent='복사됨 ✓';btn.classList.add('done');
+        setTimeout(function(){btn.textContent='복사';btn.classList.remove('done')},1400);
+      });
+    });
+  });
+  // 스크롤 시 현재 섹션 nav 강조
+  var links=[].slice.call(document.querySelectorAll('nav a.link'));
+  var secs=links.map(function(l){return document.querySelector(l.getAttribute('href'))});
+  window.addEventListener('scroll',function(){
+    var y=window.scrollY+120,cur=-1;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i});
+    links.forEach(function(l,i){l.style.color=(i===cur)?'var(--txt)':'var(--txt2)'});
+  },{passive:true});
+</script>
+</body>
+</html>
