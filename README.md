@@ -1,5 +1,7 @@
 # 🧠 LLM Wiki — 옵시디언 + Claude Code 개인 지식 위키 템플릿
 
+> 📖 **처음이세요?** → [**사용법 가이드**](https://hgyum8614-rgb.github.io/llm-wiki-template/) 부터 보세요.
+
 > 자료를 던지면 LLM이 **읽고·요약하고·연결해서** 살아있는 위키로 키워주는 개인 지식관리 시스템.
 > Andrej Karpathy의 [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) 아이디어를 옵시디언 + Claude Code로 한국어 인스턴스화한 템플릿입니다.
 
@@ -85,6 +87,7 @@ README.md            # 이 파일
 ---
 
 ## 크레딧 & 라이선스
+- **만든 사람:** 김환준 ([@hgyum](https://instagram.com/hgyum)) · **홀리몰리 스터디**
 - 패턴 원안: [Andrej Karpathy — LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
 - 이 템플릿: 자유롭게 쓰고 고치세요 (MIT). `원본/`·`위키/`에 본인 데이터를 채우면 그건 당연히 본인 것입니다.
 
